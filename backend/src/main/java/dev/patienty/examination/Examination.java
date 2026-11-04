@@ -16,7 +16,18 @@ public class Examination {
     @Column(name = "performed_at", nullable = false) private Instant performedAt;
     @Column(nullable = false) private String type;
     @Column(nullable = false) private String status;
+
     protected Examination() {}
+
+    public Examination(UUID id, UUID patientId, UUID encounterId, Instant performedAt, String type, String status) {
+        this.id = id;
+        this.patientId = patientId;
+        this.encounterId = encounterId;
+        this.performedAt = performedAt;
+        this.type = type;
+        this.status = status;
+    }
+
     public UUID getId() { return id; }
     public UUID getPatientId() { return patientId; }
     public UUID getEncounterId() { return encounterId; }

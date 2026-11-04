@@ -12,4 +12,6 @@ public interface ExaminationResultRepository extends JpaRepository<ExaminationRe
             order by e.performedAt asc,e.id asc,r.id asc
             """)
     List<MeasurementRecord> findMeasurements(@Param("patientId") UUID patientId, @Param("metricCode") String metricCode, @Param("from") Instant from, @Param("to") Instant to);
+    List<ExaminationResult> findByExaminationId(UUID examinationId);
+    List<ExaminationResult> findByExaminationIdIn(Collection<UUID> examinationIds);
 }

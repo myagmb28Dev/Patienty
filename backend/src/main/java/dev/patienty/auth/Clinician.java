@@ -15,7 +15,18 @@ public class Clinician {
     @Column(name = "password_hash", nullable = false) private String passwordHash;
     @Column(nullable = false) private String role;
     @Column(nullable = false) private boolean enabled;
+
     protected Clinician() {}
+
+    public Clinician(UUID id, String email, String name, String passwordHash, String role, boolean enabled) {
+        this.id = id;
+        this.email = email;
+        this.name = name;
+        this.passwordHash = passwordHash;
+        this.role = role;
+        this.enabled = enabled;
+    }
+
     public UUID getId() { return id; }
     public String getEmail() { return email; }
     public String getName() { return name; }

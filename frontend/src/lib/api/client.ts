@@ -297,3 +297,25 @@ export const patientsApi = {
   },
 };
 
+export const fhirApi = {
+  exportPatient(patientId: string): Promise<Record<string, unknown>> {
+    return request<Record<string, unknown>>(`/api/v1/patients/${patientId}/fhir`);
+  },
+  importBundle(rawJson: string): Promise<{
+    patientId: string;
+    patientNumber: string;
+    patientName: string;
+    encountersImported: number;
+    observationsImported: number;
+    medicationsImported: number;
+  }> {
+    return request("/api/v1/fhir/bundle", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: rawJson,
+      csrf: true,
+    });
+  },
+};
+
+

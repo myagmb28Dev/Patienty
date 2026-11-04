@@ -20,7 +20,22 @@ public class ExaminationResult {
     @Column(name = "reference_min") private BigDecimal referenceMin;
     @Column(name = "reference_max") private BigDecimal referenceMax;
     @Column(name = "abnormal_flag", nullable = false) private String abnormalFlag;
+
     protected ExaminationResult() {}
+
+    public ExaminationResult(UUID id, UUID examinationId, String metricCode, String displayName, BigDecimal numericValue, String textValue, String unit, BigDecimal referenceMin, BigDecimal referenceMax, String abnormalFlag) {
+        this.id = id;
+        this.examinationId = examinationId;
+        this.metricCode = metricCode;
+        this.displayName = displayName;
+        this.numericValue = numericValue;
+        this.textValue = textValue;
+        this.unit = unit;
+        this.referenceMin = referenceMin;
+        this.referenceMax = referenceMax;
+        this.abnormalFlag = abnormalFlag;
+    }
+
     public UUID getId() { return id; }
     public UUID getExaminationId() { return examinationId; }
     public String getMetricCode() { return metricCode; }

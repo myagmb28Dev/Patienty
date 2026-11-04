@@ -21,7 +21,22 @@ public class PrescriptionItem {
     @Column(name = "start_date", nullable = false) private LocalDate startDate;
     @Column(name = "end_date") private LocalDate endDate;
     private String instructions;
+
     protected PrescriptionItem() {}
+
+    public PrescriptionItem(UUID id, UUID prescriptionId, UUID medicationId, BigDecimal doseValue, String doseUnit, BigDecimal frequencyPerDay, String route, LocalDate startDate, LocalDate endDate, String instructions) {
+        this.id = id;
+        this.prescriptionId = prescriptionId;
+        this.medicationId = medicationId;
+        this.doseValue = doseValue;
+        this.doseUnit = doseUnit;
+        this.frequencyPerDay = frequencyPerDay;
+        this.route = route;
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.instructions = instructions;
+    }
+
     public UUID getId() { return id; }
     public UUID getPrescriptionId() { return prescriptionId; }
     public UUID getMedicationId() { return medicationId; }

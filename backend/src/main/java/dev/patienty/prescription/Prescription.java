@@ -15,7 +15,17 @@ public class Prescription {
     @Column(name = "encounter_id") private UUID encounterId;
     @Column(name = "prescribed_at", nullable = false) private Instant prescribedAt;
     @Column(nullable = false) private String status;
+
     protected Prescription() {}
+
+    public Prescription(UUID id, UUID patientId, UUID encounterId, Instant prescribedAt, String status) {
+        this.id = id;
+        this.patientId = patientId;
+        this.encounterId = encounterId;
+        this.prescribedAt = prescribedAt;
+        this.status = status;
+    }
+
     public UUID getId() { return id; }
     public UUID getPatientId() { return patientId; }
     public UUID getEncounterId() { return encounterId; }
