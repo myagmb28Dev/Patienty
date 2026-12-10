@@ -6,13 +6,14 @@ import {
   FilterX,
   Search,
   SlidersHorizontal,
+  Upload,
   UserRound,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AttentionBadge, EmptyState, ErrorState, SectionSkeleton } from "@/components/ui/states";
-import { patientsApi } from "@/lib/api/client";
+import { fhirApi, patientsApi } from "@/lib/api/client";
 import type { PageResponse, PatientListItem } from "@/lib/api/types";
 import { formatDate, formatSex } from "@/lib/format";
 
@@ -46,6 +47,24 @@ export function PatientListPage() {
   const [result, setResult] = useState<PageResponse<PatientListItem> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [importingFhir, setImportingFhir] = useState(false);
+
+  const handleFhirFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      setImportingFhir(true);
+      const text = await file.text();
+      const res = await fhirApi.importBundle(text);
+      alert(`FHIR 데이터가 성공적으로 등록되었습니다!\n환자: ${res.patientName} (${res.patientNumber})\n진료 ${res.encountersImported}건, 검사 ${res.observationsImported}건, 처방 ${res.medicationsImported}건`);
+      void load();
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "FHIR 파일 가져오기에 실패했습니다.");
+    } finally {
+      setImportingFhir(false);
+      event.target.value = "";
+    }
+  };
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => setSearchDraft(query));
@@ -112,14 +131,29 @@ export function PatientListPage() {
 
   return (
     <div className="space-y-6">
-      <section>
-        <p className="text-sm font-bold text-teal-700">담당 환자</p>
-        <h1 className="mt-1 text-3xl font-black tracking-tight text-slate-950">
-          환자 찾기
-        </h1>
-        <p className="mt-2 text-sm text-slate-600">
-          이름이나 환자번호로 검색하여 최근 진료 기록과 상태 변화를 확인하세요.
-        </p>
+      <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-sm font-bold text-teal-700">담당 환자</p>
+          <h1 className="mt-1 text-3xl font-black tracking-tight text-slate-950">
+            환자 찾기
+          </h1>
+          <p className="mt-2 text-sm text-slate-600">
+            이름이나 환자번호로 검색하여 최근 진료 기록과 상태 변화를 확인하세요.
+          </p>
+        </div>
+        <div>
+          <label className="button-secondary cursor-pointer text-xs">
+            <Upload className="size-3.5 text-slate-600" aria-hidden />
+            {importingFhir ? "가져오는 중..." : "FHIR 번들 가져오기"}
+            <input
+              type="file"
+              accept=".json"
+              className="sr-only"
+              disabled={importingFhir}
+              onChange={(e) => void handleFhirFileUpload(e)}
+            />
+          </label>
+        </div>
       </section>
 
       <section className="card p-4 sm:p-5">

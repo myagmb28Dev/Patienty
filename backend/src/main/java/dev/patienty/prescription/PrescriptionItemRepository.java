@@ -16,4 +16,6 @@ public interface PrescriptionItemRepository extends JpaRepository<PrescriptionIt
             where p.patientId=:patientId and p.prescribedAt>=:after order by p.prescribedAt desc,p.id desc,m.name
             """)
     List<PrescriptionRecord> findRecent(@Param("patientId") UUID patientId, @Param("after") Instant after);
+    List<PrescriptionItem> findByPrescriptionId(UUID prescriptionId);
+    List<PrescriptionItem> findByPrescriptionIdIn(Collection<UUID> prescriptionIds);
 }

@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   ClipboardList,
+  Download,
   ExternalLink,
   FileText,
   FlaskConical,
@@ -24,7 +25,7 @@ import { useAuth } from "@/features/auth/auth-provider";
 import { EmptyState, ErrorState, SectionSkeleton } from "@/components/ui/states";
 import { evidenceTargetId, focusEvidence } from "@/features/patients/evidence";
 import { MeasurementTrends } from "@/features/patients/measurement-trends";
-import { patientsApi } from "@/lib/api/client";
+import { fhirApi, patientsApi } from "@/lib/api/client";
 import type {
   MeasurementSeries,
   PatientDetail,
@@ -49,6 +50,30 @@ export function PatientDetailPage() {
   const [evidenceNotice, setEvidenceNotice] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [exportingFhir, setExportingFhir] = useState(false);
+
+  const handleExportFhir = useCallback(async () => {
+    if (!detail) return;
+    try {
+      setExportingFhir(true);
+      const bundle = await fhirApi.exportPatient(patientId);
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], {
+        type: "application/json",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `fhir-patient-${detail.header.patientNumber}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "FHIR 내보내기에 실패했습니다.");
+    } finally {
+      setExportingFhir(false);
+    }
+  }, [detail, patientId]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -140,14 +165,25 @@ export function PatientDetailPage() {
             <ArrowLeft className="size-4" aria-hidden />
             환자 목록
           </Link>
-          <button
-            className="button-secondary text-xs"
-            onClick={() => window.print()}
-            type="button"
-          >
-            <Printer className="size-3.5 text-slate-600" aria-hidden />
-            회진용 인쇄
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              className="button-secondary text-xs"
+              disabled={exportingFhir}
+              onClick={() => void handleExportFhir()}
+              type="button"
+            >
+              <Download className="size-3.5 text-slate-600" aria-hidden />
+              {exportingFhir ? "내보내는 중..." : "FHIR R4 내보내기"}
+            </button>
+            <button
+              className="button-secondary text-xs"
+              onClick={() => window.print()}
+              type="button"
+            >
+              <Printer className="size-3.5 text-slate-600" aria-hidden />
+              회진용 인쇄
+            </button>
+          </div>
         </div>
         <div className="mt-4 flex flex-col justify-between gap-4 lg:flex-row lg:items-end print:mt-0">
           <div className="flex items-center gap-4">
