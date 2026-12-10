@@ -1,6 +1,6 @@
 package dev.patienty.fhir;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import dev.patienty.auth.Clinician;
 import dev.patienty.encounter.Encounter;
 import dev.patienty.encounter.EncounterRepository;
